@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tavla</title>
+<meta name="theme-color" content="#0E1013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tavla">
+<link rel="apple-touch-icon" href="ikon.png">
+<link rel="icon" href="ikon.png">
+<style>
+:root{color-scheme:dark;--bg:#0E1013;--card:#171A1F;--hi:#222833;--line:#2A303A;--ink:#F3F1EC;--mut:#A3A8AF;--a:#5B9DFF;--b:#FF9F43;--f:#E6E3DC;--ring:#70767F;--red:#FF7A7A;--ok:#5BD68A}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 1rem) 1rem calc(env(safe-area-inset-bottom) + 2rem)}
+h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:-.01em}h2{margin:0;font-size:1.15rem;font-weight:600}
+ul{list-style:none;margin:0;padding:0}p{margin:0}
+.card{background:var(--card);border-radius:1.2rem;padding:1.1rem;margin-top:.9rem}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.8rem}
+.mut{color:var(--mut)}.small{font-size:.875rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:0 1.1em;border-radius:999px;border:1px solid var(--line);background:var(--hi);color:var(--ink);font:600 1rem/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.ghost{background:none}.btn:disabled{opacity:.5}
+.btn.big{width:100%;min-height:56px;font-size:1.1rem}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+input,textarea{width:100%;min-height:48px;padding:.7rem .9rem;border-radius:.8rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.4 inherit;font-family:inherit}
+textarea{resize:none;min-height:5.2rem}
+input:focus,textarea:focus{outline:none;border-color:var(--ring)}
+.row{display:flex;gap:.5rem;align-items:center}.row>input{flex:1}.sp{flex:1}
+label{display:block;font-size:.875rem;color:var(--mut);margin:.8rem 0 .3rem}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.pill{display:inline-flex;align-items:center;gap:.45rem;font-size:.85rem;color:var(--mut)}
+.dot{display:inline-block;flex:none;width:.6rem;height:.6rem;border-radius:50%;background:var(--ring)}.dot.on{background:var(--ok)}.dot.off{background:var(--red)}
+.w-a{background:var(--a)}.w-b{background:var(--b)}.w-f{background:var(--f)}
+.menu{position:relative}.menu ul{position:absolute;right:0;top:calc(100% + .4rem);z-index:5;min-width:12rem;background:var(--hi);border:1px solid var(--line);border-radius:.9rem;padding:.3rem;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.menu li button{width:100%;min-height:44px;padding:0 .9rem;border:0;border-radius:.6rem;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.menu li button:hover{background:var(--line)}
+.icon{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:.7rem;background:none;color:var(--ink);cursor:pointer}
+.it{display:flex;align-items:center;gap:.8rem;width:100%;min-height:48px;padding:.4rem .2rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.box{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:2px solid var(--ring);display:grid;place-items:center}
+.it.done .box{background:var(--ok);border-color:var(--ok)}.it.done .box::after{content:'';width:.4rem;height:.7rem;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.it.done .tx{color:var(--mut);text-decoration:line-through}
+.empty{color:var(--mut);padding:.3rem 0}
+.acts{display:grid;gap:.5rem;margin:.8rem 0}.act{display:flex;align-items:center;gap:.7rem;padding:.5rem .3rem .5rem .7rem;background:var(--bg);border:1px solid var(--line);border-radius:.8rem}
+.tag{flex:none;font-size:.75rem;font-weight:600;border-radius:999px;padding:.2rem .55rem}.t-avtale{background:rgba(91,157,255,.22)}.t-vare{background:rgba(91,214,138,.2)}.t-husk{background:rgba(255,159,67,.24)}
+.ad{flex:1;min-width:0;display:flex;flex-direction:column}.ad span{font-size:.85rem;color:var(--mut)}
+.flow{margin-top:.8rem;padding:.8rem;border-radius:.9rem;background:var(--hi)}
+.spin{display:inline-block;width:1rem;height:1rem;border:2px solid var(--ring);border-top-color:var(--ink);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:.5rem}@keyframes s{to{transform:rotate(1turn)}}
+.day{padding:.55rem 0;border-top:1px solid var(--line)}.day:first-child{border-top:0;padding-top:0}
+.day h3{margin:0 0 .25rem;font-size:.9rem;font-weight:600;color:var(--mut)}.day h3.cur{color:var(--ink)}
+.ev{display:flex;align-items:baseline;gap:.6rem;padding:.15rem 0}.ev .t{flex:none;width:3.2rem;font-variant-numeric:tabular-nums;color:var(--mut);font-size:.9rem}.ev .dot{align-self:center}
+.who{display:grid;gap:.7rem;margin-top:1.4rem}
+.err{color:var(--red);margin-top:.7rem}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 1rem);transform:translateX(-50%);max-width:calc(100% - 2rem);background:var(--ink);color:var(--bg);padding:.75rem 1.1rem;border-radius:.9rem;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}#toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="setup" hidden>
+    <h1>Tavla</h1>
+    <p class="card">Siden mangler oppsett. Fyll inn SUPABASE_URL og SUPABASE_KEY øverst i skriptet i index.html.</p>
+  </section>
+
+  <section id="login" hidden>
+    <h1>Tavla</h1>
+    <p class="mut" style="margin-top:.4rem">Logg inn med kontoen som er laget til deg.</p>
+    <form id="loginForm" class="card" novalidate>
+      <label for="email">E-post</label>
+      <input id="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required>
+      <label for="pw">Passord</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <p class="err" id="loginErr" role="alert" hidden></p>
+      <button class="btn pri big" style="margin-top:1rem" id="loginBtn">Logg inn</button>
+    </form>
+  </section>
+
+  <section id="who" hidden>
+    <h1>Hvem er du?</h1>
+    <p class="mut" style="margin-top:.4rem">Da vet tavla hvem «jeg» er når du skriver fritt.</p>
+    <div class="who"><button class="btn big" data-who="a" id="whoA"></button><button class="btn big" data-who="b" id="whoB"></button></div>
+  </section>
+
+  <section id="main" hidden>
+    <div class="top">
+      <div><h1>Tavla</h1><span class="pill" id="live"><span class="dot" id="liveDot"></span><span id="liveTx">Kobler til …</span></span></div>
+      <div class="menu">
+        <button class="icon" id="menuBtn" type="button" aria-label="Meny" aria-expanded="false" aria-controls="menuList"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+        <ul id="menuList" hidden><li><button type="button" id="switchWho">Bytt person</button></li><li><button type="button" id="logout">Logg ut</button></li></ul>
+      </div>
+    </div>
+
+    <section class="card" aria-labelledby="hAsk">
+      <div class="hd"><h2 id="hAsk">Skriv fritt</h2></div>
+      <form id="askForm">
+        <label for="askIn" class="mut" style="margin-top:0">Skriv som du sier det. Tavla gjør det om til avtaler, varer eller husk.</label>
+        <textarea id="askIn" maxlength="500" placeholder="F.eks. «tannlege Nora tirsdag 14, og kjøp melk og egg»"></textarea>
+        <button class="btn pri big" style="margin-top:.6rem" id="askBtn">Send til tavla</button>
+      </form>
+      <div class="flow" id="flow" hidden aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hShop">
+      <div class="hd"><h2 id="hShop">Handleliste</h2><span class="mut small" id="shopCnt"></span></div>
+      <form class="row" id="shopForm"><input id="shopIn" maxlength="60" placeholder="Legg til vare" autocomplete="off" aria-label="Ny vare"><button class="btn">Legg til</button></form>
+      <ul id="shopList" style="margin-top:.5rem"></ul>
+      <button class="btn ghost" id="clearDone" type="button" hidden style="margin-top:.5rem">Fjern kjøpte</button>
+    </section>
+
+    <section class="card" aria-labelledby="hHusk">
+      <div class="hd"><h2 id="hHusk">Husk-beskjed</h2></div>
+      <form class="row" id="huskForm"><input id="huskIn" maxlength="80" placeholder="Vises øverst på tavla" aria-label="Husk-beskjed"><button class="btn">Lagre</button></form>
+    </section>
+
+    <section class="card" aria-labelledby="hWeek">
+      <div class="hd"><h2 id="hWeek">Neste 7 dager</h2></div>
+      <div id="week"><p class="empty">Henter …</p></div>
+    </section>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ===== Fyll inn disse to fra Supabase → Project Settings → API Keys =====
+const SUPABASE_URL = 'https://leaqlrukuamivkoddhvl.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_s-dkvVSGlVMhQuQfA684Eg_1uiSq89K';
+// =========================================================================
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DAYS = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'];
+const MS = ['jan.', 'feb.', 'mars', 'apr.', 'mai', 'juni', 'juli', 'aug.', 'sep.', 'okt.', 'nov.', 'des.'];
+const KIND = { avtale: 'Avtale', vare: 'Vare', husk: 'Husk' };
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const nowIso = () => new Date().toISOString();
+const store = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tavla.' + k)); } catch (e) { return null; } },
+  set: (k, v) => { try { v == null ? localStorage.removeItem('tavla.' + k) : localStorage.setItem('tavla.' + k, JSON.stringify(v)); } catch (e) { /* privat modus */ } },
+};
+
+let session = store.get('session');
+let who = store.get('who');
+let board = null, shop = [], flow = store.get('flow'), offline = false, toastT, pollT, flowT;
+
+function show(id) { for (const s of ['setup', 'login', 'who', 'main']) $('#' + s).hidden = s !== id; }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3500); }
+const names = () => (board && board.navn) || { a: 'Person 1', b: 'Person 2' };
+const whoName = w => w === 'a' || w === 'b' ? names()[w] : 'Felles';
+
+/* ---------- Supabase uten bibliotek: innlogging og REST ---------- */
+class AuthError extends Error {}
+async function auth(grant, body) {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new AuthError(grant === 'password' ? (r.status === 400 ? 'Feil e-post eller passord.' : 'Innloggingen virker ikke akkurat nå. Prøv igjen.') : 'Innloggingen gikk ut. Logg inn på nytt.');
+  return { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (d.expires_in || 3600), email: (d.user && d.user.email) || body.email || (session && session.email) };
+}
+let refreshing = null;
+async function token(force) {
+  if (!session) throw new AuthError('Ikke innlogget');
+  if (!force && session.expires_at - 60 > Date.now() / 1000) return session.access_token;
+  refreshing = refreshing || auth('refresh_token', { refresh_token: session.refresh_token }).then(s => { session = s; store.set('session', s); return s; }).finally(() => { refreshing = null; });
+  return (await refreshing).access_token;
+}
+async function db(method, path, body, prefer) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + await token(attempt > 0), 'Content-Type': 'application/json' };
+    if (prefer) headers.Prefer = prefer;
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    if (r.status === 401 && attempt === 0) continue; // token utløpt: forny og prøv én gang til
+    const t = await r.text();
+    if (!r.ok) { let m = ''; try { m = JSON.parse(t).message; } catch (e) { /* ikke JSON */ } throw new Error(m || 'Feil ' + r.status); }
+    return t ? JSON.parse(t) : null;
+  }
+  throw new AuthError('Innloggingen gikk ut. Logg inn på nytt.');
+}
+function handle(e) {
+  if (e instanceof AuthError) { logout(e.message); return; }
+  toast(e instanceof TypeError ? 'Ingen kontakt. Sjekk nettet.' : e.message);
+}
+function logout(msg) {
+  const old = session; session = null; store.set('session', null); stopPolling();
+  if (old) fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + old.access_token } }).catch(() => {});
+  show('login'); if (msg) { $('#loginErr').textContent = msg; $('#loginErr').hidden = false; }
+}
+
+/* ---------- start ---------- */
+function start() {
+  if (SUPABASE_URL.includes('DITT-PROSJEKT') || SUPABASE_KEY.includes('LIM-INN')) { show('setup'); return; }
+  if (!session) { show('login'); return; }
+  if (who !== 'a' && who !== 'b') { askWho(); return; }
+  show('main'); load(); startPolling(); if (flow) { renderFlow(); pollFlow(); }
+}
+$('#loginForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const email = $('#email').value.trim(), password = $('#pw').value;
+  if (!email || !password) { $('#loginErr').textContent = 'Fyll inn e-post og passord.'; $('#loginErr').hidden = false; return; }
+  $('#loginBtn').disabled = true; $('#loginErr').hidden = true;
+  try { session = await auth('password', { email, password }); store.set('session', session); $('#pw').value = ''; start(); }
+  catch (e) { $('#loginErr').textContent = e instanceof AuthError ? e.message : 'Ingen kontakt. Sjekk nettet.'; $('#loginErr').hidden = false; }
+  $('#loginBtn').disabled = false;
+});
+async function askWho() {
+  show('who');
+  try { await loadBoard(); } catch (e) { /* bruker standardnavn */ }
+  $('#whoA').textContent = 'Jeg er ' + names().a; $('#whoB').textContent = 'Jeg er ' + names().b;
+}
+for (const b of document.querySelectorAll('[data-who]')) b.addEventListener('click', () => { who = b.dataset.who; store.set('who', who); start(); });
+
+const menu = open => { $('#menuList').hidden = !open; $('#menuBtn').setAttribute('aria-expanded', String(open)); };
+$('#menuBtn').addEventListener('click', ev => { ev.stopPropagation(); menu($('#menuList').hidden); });
+document.addEventListener('click', () => menu(false));
+$('#switchWho').addEventListener('click', () => { stopPolling(); who = null; store.set('who', null); askWho(); });
+$('#logout').addEventListener('click', () => logout());
+
+/* ---------- henting: hvert 4. sekund mens appen er åpen ---------- */
+async function loadBoard() {
+  const rows = await db('GET', 'tilstand?select=nokkel,verdi');
+  const get = k => (rows.find(r => r.nokkel === k) || {}).verdi;
+  board = get('tavla') || null;
+  return { husk: typeof get('husk') === 'string' ? get('husk') : '' };
+}
+async function load() {
+  try {
+    const [items, st] = await Promise.all([db('GET', 'handleliste?select=id,tekst,kjopt,fra&order=opprettet.asc,id.asc'), loadBoard()]);
+    shop = items || [];
+    if (document.activeElement !== $('#huskIn')) $('#huskIn').value = st.husk;
+    offline = false; renderShop(); renderLive(); renderWeek();
+  } catch (e) {
+    if (e instanceof TypeError) { offline = true; renderLive(); } else handle(e); // uten nett: vis det i statuslinja, ikke som varsel hvert 4. sekund
+  }
+}
+function startPolling() { stopPolling(); pollT = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 4000); }
+function stopPolling() { clearInterval(pollT); clearTimeout(flowT); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && session && !$('#main').hidden) { load(); if (flow) pollFlow(); } });
+
+function boardAlive() { return !!(board && board.sist_sett && Date.now() - new Date(board.sist_sett).getTime() < 3 * 60 * 1000); }
+function renderLive() {
+  const on = !offline && boardAlive();
+  $('#liveDot').className = 'dot ' + (on ? 'on' : 'off');
+  $('#liveTx').textContent = offline ? 'Ingen nett' : on ? 'Tavla er på' : board ? 'Tavla er av – det du skriver venter til den er på' : 'Tavla har ikke koblet seg til ennå';
+}
+
+/* ---------- handleliste ---------- */
+function renderShop() {
+  const items = shop.slice().sort((x, y) => x.kjopt - y.kjopt);
+  const open = items.filter(i => !i.kjopt).length;
+  $('#shopCnt').textContent = open ? open + (open === 1 ? ' vare' : ' varer') : '';
+  $('#shopList').innerHTML = items.length ? items.map(i => `<li><button class="it${i.kjopt ? ' done' : ''}" data-id="${esc(i.id)}" aria-pressed="${!!i.kjopt}" type="button"><span class="box" aria-hidden="true"></span><span class="tx">${esc(i.tekst)}</span></button></li>`).join('') : '<li class="empty">Lista er tom.</li>';
+  $('#clearDone').hidden = !items.some(i => i.kjopt);
+}
+$('#shopForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const tekst = $('#shopIn').value.trim(); if (!tekst) return;
+  $('#shopIn').value = '';
+  shop.push({ id: 'ny', tekst, kjopt: false }); renderShop();
+  try { await db('POST', 'handleliste', { tekst, fra: who }, 'return=minimal'); } catch (e) { handle(e); }
+  load();
+});
+$('#shopList').addEventListener('click', async ev => {
+  const b = ev.target.closest('.it'); if (!b || b.dataset.id === 'ny') return;
+  const item = shop.find(i => i.id === b.dataset.id); if (!item) return;
+  item.kjopt = !item.kjopt; renderShop();
+  try { await db('PATCH', 'handleliste?id=eq.' + encodeURIComponent(item.id), { kjopt: item.kjopt }, 'return=minimal'); } catch (e) { handle(e); }
+  load();
+});
+$('#clearDone').addEventListener('click', async () => {
+  shop = shop.filter(i => !i.kjopt); renderShop();
+  try { await db('DELETE', 'handleliste?kjopt=eq.true', undefined, 'return=minimal'); } catch (e) { handle(e); }
+  load();
+});
+
+/* ---------- husk ---------- */
+$('#huskForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const text = $('#huskIn').value.trim().slice(0, 80);
+  try { await db('POST', 'tilstand?on_conflict=nokkel', { nokkel: 'husk', verdi: text, oppdatert: nowIso() }, 'resolution=merge-duplicates,return=minimal'); $('#huskIn').blur(); toast(text ? 'Husk-beskjed lagret' : 'Husk-beskjed fjernet'); }
+  catch (e) { handle(e); }
+});
+
+/* ---------- uka ---------- */
+function dayLabel(iso) {
+  const d = new Date(iso + 'T00:00:00'), t = new Date();
+  if (iso === ymd(t)) return 'I dag';
+  t.setDate(t.getDate() + 1);
+  if (iso === ymd(t)) return 'I morgen';
+  return DAYS[d.getDay()][0].toUpperCase() + DAYS[d.getDay()].slice(1) + ' ' + d.getDate() + '. ' + MS[d.getMonth()];
+}
+function renderWeek() {
+  const list = (board && board.uka) || [];
+  if (!board) { $('#week').innerHTML = '<p class="empty">Vises når tavla har koblet seg til.</p>'; return; }
+  if (!list.length) { $('#week').innerHTML = '<p class="empty">Ingenting i kalenderen den neste uka.</p>'; return; }
+  const today = ymd(new Date()), days = [...new Set(list.map(e => e.dato))];
+  $('#week').innerHTML = days.map(d => `<div class="day"><h3${d === today ? ' class="cur"' : ''}>${esc(dayLabel(d))}</h3>${list.filter(e => e.dato === d).map(e =>
+    `<div class="ev"><span class="t">${esc(e.tid || 'Hele')}</span><span class="dot w-${esc(e.hvem)}" title="${esc(whoName(e.hvem))}"></span><span>${esc(e.tittel)}${e.notat ? ` <span class="mut small">· ${esc(e.notat)}</span>` : ''}</span></div>`).join('')}</div>`).join('');
+}
+
+/* ---------- skriv fritt: tavla tolker, du godkjenner ---------- */
+$('#askForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const tekst = $('#askIn').value.trim(); if (!tekst) return;
+  $('#askBtn').disabled = true;
+  try {
+    const rows = await db('POST', 'beskjeder?select=id', { tekst, fra: who }, 'return=representation');
+    $('#askIn').value = '';
+    flow = { id: rows[0].id, status: 'ny', sent: Date.now() }; store.set('flow', flow);
+    renderFlow(); pollFlow();
+  } catch (e) { handle(e); }
+  $('#askBtn').disabled = false;
+});
+async function pollFlow() {
+  clearTimeout(flowT);
+  if (!flow) return;
+  try {
+    const rows = await db('GET', `beskjeder?id=eq.${encodeURIComponent(flow.id)}&select=status,forslag,svar`);
+    if (!rows.length) { endFlow(); return; }
+    const r = rows[0];
+    const late = isLate();
+    if (r.status !== flow.status || r.status === 'forslag' && !flow.actions) {
+      const keep = r.status === 'forslag' && flow.status === 'forslag' && flow.actions; // behold det du har fjernet
+      flow = { ...flow, status: r.status, svar: r.svar || '', actions: keep ? flow.actions : ((r.forslag && r.forslag.actions) || []), unclear: (r.forslag && r.forslag.unclear) || '', late };
+      store.set('flow', flow);
+      if (r.status === 'ferdig') { toast(r.svar || 'Lagret'); endFlow(); load(); return; }
+      renderFlow();
+    } else if (late !== !!flow.late) { flow.late = late; renderFlow(); }
+  } catch (e) { handle(e); }
+  // vent på tavla så lenge det gir mening, men ikke i det uendelige
+  if (flow && ['ny', 'tolker', 'godkjent', 'utforer'].includes(flow.status) && Date.now() - flow.sent < 30 * 60 * 1000) flowT = setTimeout(pollFlow, 1500);
+  else if (flow && flow.status !== 'forslag' && flow.status !== 'feil') renderFlow();
+}
+function isLate() { return !!flow && ['ny', 'tolker'].includes(flow.status) && Date.now() - flow.sent > 15000 && !boardAlive(); }
+function endFlow() { flow = null; store.set('flow', null); clearTimeout(flowT); $('#flow').hidden = true; $('#flow').innerHTML = ''; }
+function actionDetail(a) {
+  if (a.type === 'vare') return 'Handlelista';
+  if (a.type === 'husk') return 'Vises øverst på tavla';
+  const place = a.lagres_i === 'Tavla' || !a.lagres_i ? 'tavla' : '«' + a.lagres_i + '»';
+  return dayLabel(a.dato) + (a.antatt_dato ? ' (antatt)' : '') + (a.tid ? ' kl. ' + a.tid : ', hele dagen') + ' · ' + whoName(a.hvem) + (a.notat ? ' · ' + a.notat : '') + ' · lagres i ' + place;
+}
+function renderFlow() {
+  const f = flow, el = $('#flow');
+  if (!f) { el.hidden = true; return; }
+  el.hidden = false;
+  const waiting = s => `<p><span class="spin" aria-hidden="true"></span>${s}</p>`;
+  if (f.status === 'ny' || f.status === 'tolker') {
+    el.innerHTML = f.late ? '<p>Tavla er av akkurat nå. Beskjeden venter, og forslaget dukker opp her når tavla er på igjen.</p>' : waiting('Tavla tolker …');
+  } else if (f.status === 'godkjent' || f.status === 'utforer') {
+    el.innerHTML = waiting('Lagrer …');
+  } else if (f.status === 'forslag') {
+    el.innerHTML = `<p><b>Dette fant tavla</b></p>${f.unclear ? `<p class="mut small" style="margin-top:.3rem">${esc(f.unclear)}</p>` : ''}<ul class="acts">${f.actions.map((a, i) =>
+      `<li class="act"><span class="tag t-${esc(a.type)}">${KIND[a.type] || ''}</span><span class="ad"><b>${esc(a.tittel)}</b><span>${esc(actionDetail(a))}</span></span><button class="icon" type="button" data-rm="${i}" aria-label="Fjern ${esc(a.tittel)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>`).join('') || '<li class="empty">Ingenting igjen å lagre.</li>'}</ul>
+      <div class="row"><span class="sp"></span><button class="btn" type="button" data-f="avbryt">Avbryt</button><button class="btn pri" type="button" data-f="lagre"${f.actions.length ? '' : ' disabled'}>Lagre</button></div>`;
+  } else {
+    el.innerHTML = `<p>${esc(f.svar || 'Noe gikk galt. Prøv igjen.')}</p><div class="row" style="margin-top:.7rem"><span class="sp"></span><button class="btn" type="button" data-f="ok">OK</button></div>`;
+  }
+}
+$('#flow').addEventListener('click', async ev => {
+  const rm = ev.target.closest('[data-rm]');
+  if (rm && flow) { flow.actions.splice(Number(rm.dataset.rm), 1); store.set('flow', flow); renderFlow(); return; }
+  const b = ev.target.closest('[data-f]'); if (!b || !flow) return;
+  if (b.dataset.f === 'ok') { endFlow(); return; }
+  b.disabled = true;
+  const status = b.dataset.f === 'lagre' ? 'godkjent' : 'avbrutt';
+  try {
+    await db('PATCH', `beskjeder?id=eq.${encodeURIComponent(flow.id)}`, { status, forslag: { actions: flow.actions, unclear: flow.unclear }, endret: nowIso() }, 'return=minimal');
+    if (status === 'avbrutt') { endFlow(); return; }
+    flow = { ...flow, status, sent: Date.now() }; store.set('flow', flow); renderFlow(); pollFlow();
+  } catch (e) { handle(e); b.disabled = false; }
+});
+
+start();
+</script>
+</body>
+</html>
