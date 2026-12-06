@@ -12,14 +12,14 @@
 <link rel="apple-touch-icon" href="ikon.png">
 <link rel="icon" href="ikon.png">
 <style>
-:root{color-scheme:dark;--bg:#0E1013;--card:#171A1F;--hi:#222833;--line:#2A303A;--ink:#F3F1EC;--mut:#A3A8AF;--a:#5B9DFF;--b:#FF9F43;--f:#E6E3DC;--ring:#70767F;--red:#FF7A7A;--ok:#5BD68A}
+:root{color-scheme:dark;--bg:#0B0D10;--card:#161A20;--hi:#222833;--line:#2A303A;--ink:#F3F1EC;--mut:#A3A8AF;--a:#5B9DFF;--b:#FF9F43;--f:#E6E3DC;--ring:#70767F;--red:#FF7A7A;--ok:#5BD68A}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
 main{max-width:34rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 1rem) 1rem calc(env(safe-area-inset-bottom) + 2rem)}
 h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:-.01em}h2{margin:0;font-size:1.15rem;font-weight:600}
 ul{list-style:none;margin:0;padding:0}p{margin:0}
-.card{background:var(--card);border-radius:1.2rem;padding:1.1rem;margin-top:.9rem}
+.card{background:var(--card);border-radius:1.4rem;padding:1.1rem 1.1rem;margin-top:1rem}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.8rem}
 .mut{color:var(--mut)}.small{font-size:.875rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:0 1.1em;border-radius:999px;border:1px solid var(--line);background:var(--hi);color:var(--ink);font:600 1rem/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
@@ -48,6 +48,13 @@ label{display:block;font-size:.875rem;color:var(--mut);margin:.8rem 0 .3rem}
 .ad{flex:1;min-width:0;display:flex;flex-direction:column}.ad span{font-size:.85rem;color:var(--mut)}
 .flow{margin-top:.8rem;padding:.8rem;border-radius:.9rem;background:var(--hi)}
 .spin{display:inline-block;width:1rem;height:1rem;border:2px solid var(--ring);border-top-color:var(--ink);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:.5rem}@keyframes s{to{transform:rotate(1turn)}}
+.ask h2{font-size:1.25rem;margin-bottom:.8rem}
+.ask textarea{background:var(--bg);border-radius:.9rem;min-height:4.4rem}
+.next{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:1rem;padding:.9rem 1.1rem;border-radius:1.1rem;background:#12301F;border:1px solid #1E5A36}
+.next .nl{font-size:.8rem;font-weight:600;letter-spacing:.12em;color:#A9C9B5}.next .nt{margin-top:.15rem;font-size:1.05rem;font-weight:600}
+.husk{display:flex;align-items:center;gap:.8rem;width:100%;min-height:52px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:0}
+.husk .k{flex:none;font-size:.8rem;font-weight:600;letter-spacing:.12em;color:var(--b)}.husk .v{flex:1;min-width:0}
+.card.slim{padding:.2rem 1.1rem}
 .day{padding:.55rem 0;border-top:1px solid var(--line)}.day:first-child{border-top:0;padding-top:0}
 .day h3{margin:0 0 .25rem;font-size:.9rem;font-weight:600;color:var(--mut)}.day h3.cur{color:var(--ink)}
 .ev{display:flex;align-items:baseline;gap:.6rem;padding:.15rem 0}.ev .t{flex:none;width:3.2rem;font-variant-numeric:tabular-nums;color:var(--mut);font-size:.9rem}.ev .dot{align-self:center}
@@ -92,30 +99,34 @@ label{display:block;font-size:.875rem;color:var(--mut);margin:.8rem 0 .3rem}
       </div>
     </div>
 
-    <section class="card" aria-labelledby="hAsk">
-      <div class="hd"><h2 id="hAsk">Skriv fritt</h2></div>
+    <section class="card ask" aria-labelledby="hAsk">
       <form id="askForm">
-        <label for="askIn" class="mut" style="margin-top:0">Skriv som du sier det. Tavla gjør det om til avtaler, varer eller husk.</label>
-        <textarea id="askIn" maxlength="500" placeholder="F.eks. «tannlege Nora tirsdag 14, og kjøp melk og egg»"></textarea>
-        <button class="btn pri big" style="margin-top:.6rem" id="askBtn">Send til tavla</button>
+        <h2 id="hAsk"><label for="askIn" style="all:unset">Hva skal inn på tavla?</label></h2>
+        <textarea id="askIn" maxlength="500" placeholder="F.eks. «tannlege Nora fredag 14, og kjøp melk og egg»"></textarea>
+        <div class="row" style="margin-top:.7rem"><span class="mut small">Avtaler, varer eller husk</span><span class="sp"></span><button class="btn pri" id="askBtn">Send</button></div>
       </form>
       <div class="flow" id="flow" hidden aria-live="polite"></div>
     </section>
 
-    <section class="card" aria-labelledby="hShop">
-      <div class="hd"><h2 id="hShop">Handleliste</h2><span class="mut small" id="shopCnt"></span></div>
-      <form class="row" id="shopForm"><input id="shopIn" maxlength="60" placeholder="Legg til vare" autocomplete="off" aria-label="Ny vare"><button class="btn">Legg til</button></form>
-      <ul id="shopList" style="margin-top:.5rem"></ul>
-      <button class="btn ghost" id="clearDone" type="button" hidden style="margin-top:.5rem">Fjern kjøpte</button>
+    <section class="next" id="nextCard" hidden aria-label="Neste avtale">
+      <div><p class="nl">NESTE</p><p class="nt" id="nextTx"></p></div>
+      <span class="dot" id="nextDot"></span>
     </section>
 
-    <section class="card" aria-labelledby="hHusk">
-      <div class="hd"><h2 id="hHusk">Husk-beskjed</h2></div>
-      <form class="row" id="huskForm"><input id="huskIn" maxlength="80" placeholder="Vises øverst på tavla" aria-label="Husk-beskjed"><button class="btn">Lagre</button></form>
+    <section class="card" aria-labelledby="hShop">
+      <div class="hd" style="margin-bottom:.3rem"><h2 id="hShop">Handleliste</h2><span class="mut small" id="shopCnt"></span></div>
+      <ul id="shopList"></ul>
+      <form class="row" id="shopForm" style="margin-top:.4rem"><input id="shopIn" maxlength="60" placeholder="Legg til vare" autocomplete="off" aria-label="Ny vare"><button class="btn">Legg til</button></form>
+      <button class="btn ghost" id="clearDone" type="button" hidden style="margin-top:.6rem">Fjern kjøpte</button>
+    </section>
+
+    <section class="card slim" aria-label="Husk-beskjed">
+      <button class="husk" id="huskView" type="button"><span class="k">HUSK</span><span class="v" id="huskTx">…</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--mut)"><path d="M9 6l6 6-6 6"/></svg></button>
+      <form class="row" id="huskForm" hidden style="padding:.6rem 0"><input id="huskIn" maxlength="80" placeholder="Vises på tavla. Tomt = skjul" aria-label="Husk-beskjed"><button class="btn">Lagre</button></form>
     </section>
 
     <section class="card" aria-labelledby="hWeek">
-      <div class="hd"><h2 id="hWeek">Neste 7 dager</h2></div>
+      <div class="hd"><h2 id="hWeek">Denne uka</h2></div>
       <div id="week"><p class="empty">Henter …</p></div>
     </section>
   </section>
@@ -227,7 +238,7 @@ async function load() {
   try {
     const [items, st] = await Promise.all([db('GET', 'handleliste?select=id,tekst,kjopt,fra&order=opprettet.asc,id.asc'), loadBoard()]);
     shop = items || [];
-    if (document.activeElement !== $('#huskIn')) $('#huskIn').value = st.husk;
+    if ($('#huskForm').hidden) { $('#huskIn').value = st.husk; $('#huskTx').textContent = st.husk || 'Ingen husk-beskjed'; $('#huskTx').classList.toggle('mut', !st.husk); }
     offline = false; renderShop(); renderLive(); renderWeek();
   } catch (e) {
     if (e instanceof TypeError) { offline = true; renderLive(); } else handle(e); // uten nett: vis det i statuslinja, ikke som varsel hvert 4. sekund
@@ -277,9 +288,13 @@ $('#clearDone').addEventListener('click', async () => {
 $('#huskForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const text = $('#huskIn').value.trim().slice(0, 80);
-  try { await db('POST', 'tilstand?on_conflict=nokkel', { nokkel: 'husk', verdi: text, oppdatert: nowIso() }, 'resolution=merge-duplicates,return=minimal'); $('#huskIn').blur(); toast(text ? 'Husk-beskjed lagret' : 'Husk-beskjed fjernet'); }
-  catch (e) { handle(e); }
+  try {
+    await db('POST', 'tilstand?on_conflict=nokkel', { nokkel: 'husk', verdi: text, oppdatert: nowIso() }, 'resolution=merge-duplicates,return=minimal');
+    $('#huskForm').hidden = true; $('#huskView').hidden = false; $('#huskTx').textContent = text || 'Ingen husk-beskjed'; $('#huskTx').classList.toggle('mut', !text);
+    toast(text ? 'Husk-beskjed lagret' : 'Husk-beskjed fjernet');
+  } catch (e) { handle(e); }
 });
+$('#huskView').addEventListener('click', () => { $('#huskView').hidden = true; $('#huskForm').hidden = false; $('#huskIn').focus(); });
 
 /* ---------- uka ---------- */
 function dayLabel(iso) {
@@ -289,8 +304,19 @@ function dayLabel(iso) {
   if (iso === ymd(t)) return 'I morgen';
   return DAYS[d.getDay()][0].toUpperCase() + DAYS[d.getDay()].slice(1) + ' ' + d.getDate() + '. ' + MS[d.getMonth()];
 }
+function renderNext(list) {
+  const now = new Date(), today = ymd(now), hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  const sorted = list.slice().sort((x, y) => (x.dato + x.tid).localeCompare(y.dato + y.tid));
+  const next = sorted.find(e => e.dato === today && e.tid && e.tid >= hm) || sorted.find(e => e.dato > today);
+  $('#nextCard').hidden = !next;
+  if (!next) return;
+  const day = dayLabel(next.dato).replace(/ \d+\. .*$/, '');
+  $('#nextTx').textContent = day + (next.tid ? ' ' + next.tid : '') + ' · ' + next.tittel;
+  $('#nextDot').className = 'dot w-' + (['a', 'b', 'f'].includes(next.hvem) ? next.hvem : 'f');
+}
 function renderWeek() {
   const list = (board && board.uka) || [];
+  renderNext(list);
   if (!board) { $('#week').innerHTML = '<p class="empty">Vises når tavla har koblet seg til.</p>'; return; }
   if (!list.length) { $('#week').innerHTML = '<p class="empty">Ingenting i kalenderen den neste uka.</p>'; return; }
   const today = ymd(new Date()), days = [...new Set(list.map(e => e.dato))];
