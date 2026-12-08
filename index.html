@@ -125,6 +125,16 @@ label{display:block;font-size:.875rem;color:var(--mut);margin:.8rem 0 .3rem}
       <form class="row" id="huskForm" hidden style="padding:.6rem 0"><input id="huskIn" maxlength="80" placeholder="Vises på tavla. Tomt = skjul" aria-label="Husk-beskjed"><button class="btn">Lagre</button></form>
     </section>
 
+    <section class="card" id="choreCard" aria-labelledby="hChore" hidden>
+      <div class="hd" style="margin-bottom:.3rem"><h2 id="hChore">Gjøremål</h2><span class="mut small">Trykk når det er gjort</span></div>
+      <ul id="choreList"></ul>
+    </section>
+
+    <section class="card" id="dinnerCard" aria-labelledby="hDinner" hidden>
+      <div class="hd"><h2 id="hDinner">Middager</h2></div>
+      <div id="dinnerList"></div>
+    </section>
+
     <section class="card" aria-labelledby="hWeek">
       <div class="hd"><h2 id="hWeek">Denne uka</h2></div>
       <div id="week"><p class="empty">Henter …</p></div>
@@ -155,6 +165,7 @@ const store = {
 let session = store.get('session');
 let who = store.get('who');
 let board = null, shop = [], flow = store.get('flow'), offline = false, toastT, pollT, flowT;
+let dinners = [], chores = [], homeOk = false, homeAt = 0;
 
 function show(id) { for (const s of ['setup', 'login', 'who', 'main']) $('#' + s).hidden = s !== id; }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3500); }
@@ -240,6 +251,7 @@ async function load() {
     shop = items || [];
     if ($('#huskForm').hidden) { $('#huskIn').value = st.husk; $('#huskTx').textContent = st.husk || 'Ingen husk-beskjed'; $('#huskTx').classList.toggle('mut', !st.husk); }
     offline = false; renderShop(); renderLive(); renderWeek();
+    if (Date.now() - homeAt > 30000) await loadHome();
   } catch (e) {
     if (e instanceof TypeError) { offline = true; renderLive(); } else handle(e); // uten nett: vis det i statuslinja, ikke som varsel hvert 4. sekund
   }
@@ -323,6 +335,59 @@ function renderWeek() {
   $('#week').innerHTML = days.map(d => `<div class="day"><h3${d === today ? ' class="cur"' : ''}>${esc(dayLabel(d))}</h3>${list.filter(e => e.dato === d).map(e =>
     `<div class="ev"><span class="t">${esc(e.tid || 'Hele')}</span><span class="dot w-${esc(e.hvem)}" title="${esc(whoName(e.hvem))}"></span><span>${esc(e.tittel)}${e.notat ? ` <span class="mut small">· ${esc(e.notat)}</span>` : ''}</span></div>`).join('')}</div>`).join('');
 }
+
+/* ---------- middager og gjøremål (supabase_v2.sql) ---------- */
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+async function loadHome() {
+  homeAt = Date.now();
+  const today = new Date();
+  try {
+    const [d, c] = await Promise.all([
+      db('GET', `middager?select=dato,tittel,minutter&dato=gte.${ymd(today)}&dato=lte.${ymd(addDays(today, 6))}&order=dato.asc`),
+      db('GET', 'gjoremal?select=id,tittel,intervall_dager,fast,neste,sist_av&aktiv=eq.true&order=neste.asc,tittel.asc'),
+    ]);
+    dinners = d || []; chores = c || []; homeOk = true;
+  } catch (e) {
+    if (e instanceof AuthError) throw e;
+    homeOk = false; // tabellene finnes ikke ennå, eller ingen kontakt: skjul feltene
+  }
+  renderHome();
+}
+function choreWhen(c, today) {
+  if (c.neste < today) return 'Skulle vært gjort ' + dayLabel(c.neste).toLowerCase();
+  const last = c.sist_av === 'a' || c.sist_av === 'b' ? ' · ' + names()[c.sist_av] + ' tok den sist' : '';
+  return (c.neste === today ? 'I dag' : dayLabel(c.neste)) + last;
+}
+function renderHome() {
+  const today = ymd(new Date()), soon = ymd(addDays(new Date(), 7));
+  const list = chores.filter(c => c.neste <= soon);
+  $('#choreCard').hidden = !homeOk || !list.length;
+  $('#choreList').innerHTML = list.map(c => `<li><button class="it" data-chore="${esc(c.id)}" type="button"><span class="box" aria-hidden="true"></span><span class="tx">${esc(c.tittel)}<br><span class="small ${c.neste < today ? '' : 'mut'}" style="${c.neste < today ? 'color:var(--red)' : ''}">${esc(choreWhen(c, today))}</span></span></button></li>`).join('');
+  $('#dinnerCard').hidden = !homeOk || !dinners.length;
+  $('#dinnerList').innerHTML = dinners.map(d => `<div class="ev"><span class="t" style="width:5.2rem">${esc(dayLabel(d.dato).replace(/ \d+\. .*$/, ''))}</span><span${d.dato === today ? ' style="font-weight:600"' : ''}>${esc(d.tittel)}${d.minutter ? ` <span class="mut small">· ${d.minutter} min</span>` : ''}</span></div>`).join('');
+}
+// Samme regel som på tavla: fast dag flyttes i hele intervaller til etter i dag, ellers fra i dag.
+function nextChore(c) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const step = Math.max(1, c.intervall_dager || 7);
+  if (c.fast) {
+    const d = new Date(c.neste + 'T00:00:00');
+    do { d.setDate(d.getDate() + step); } while (d <= today);
+    return ymd(d);
+  }
+  return ymd(addDays(today, step));
+}
+$('#choreList').addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-chore]'); if (!b) return;
+  const c = chores.find(x => x.id === b.dataset.chore); if (!c) return;
+  const neste = nextChore(c);
+  chores = chores.map(x => x.id === c.id ? { ...x, neste, sist_av: who } : x); renderHome();
+  try {
+    await db('PATCH', 'gjoremal?id=eq.' + encodeURIComponent(c.id), { sist_gjort: nowIso(), sist_av: who, neste }, 'return=minimal');
+    toast(c.tittel + ' er gjort. Neste gang: ' + dayLabel(neste).toLowerCase());
+  } catch (e) { handle(e); }
+  homeAt = 0; load();
+});
 
 /* ---------- skriv fritt: tavla tolker, du godkjenner ---------- */
 $('#askForm').addEventListener('submit', async ev => {
